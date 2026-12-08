@@ -43,7 +43,7 @@ describe('Modal', () => {
     const user = userEvent.setup();
     render(<Modal {...defaultProps} />);
 
-    await user.click(screen.getByRole('button', { name: '' })); // X button
+    await user.click(screen.getByRole('button', { name: 'Close' })); // X button
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });

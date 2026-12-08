@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { ToppingsClient } from './ToppingsClient';
@@ -62,11 +62,9 @@ describe('ToppingsClient', () => {
 
   it('renders table with correct columns', () => {
     render(<ToppingsClient initialToppings={mockToppings} />);
-    expect(screen.getByText('Name')).toBeInTheDocument();
-    expect(screen.getByText('Category')).toBeInTheDocument();
-    expect(screen.getByText('Veg')).toBeInTheDocument();
-    expect(screen.getByText('Status')).toBeInTheDocument();
-    expect(screen.getByText('Actions')).toBeInTheDocument();
+    for (const column of ['Name', 'Category', 'Veg', 'Status', 'Actions']) {
+      expect(screen.getByRole('columnheader', { name: column })).toBeInTheDocument();
+    }
   });
 
   it('renders toppings grouped by category', () => {
@@ -77,8 +75,10 @@ describe('ToppingsClient', () => {
 
   it('shows veg/meat badges correctly', () => {
     render(<ToppingsClient initialToppings={mockToppings} />);
-    expect(screen.getByText('Veg')).toBeInTheDocument();
-    expect(screen.getByText('Non-Veg')).toBeInTheDocument();
+    const mozzarellaRow = screen.getByText('Mozzarella').closest('tr')!;
+    const pepperoniRow = screen.getByText('Pepperoni').closest('tr')!;
+    expect(within(mozzarellaRow).getByText('Veg')).toHaveClass('badge-veg');
+    expect(within(pepperoniRow).getByText('Meat')).toHaveClass('badge-meat');
   });
 
   it('opens modal when New Topping button is clicked', async () => {
@@ -87,7 +87,7 @@ describe('ToppingsClient', () => {
 
     await user.click(screen.getByRole('button', { name: /New Topping/i }));
 
-    expect(screen.getByText('New Topping')).toBeInTheDocument(); // Modal title
+    expect(screen.getByRole('heading', { name: 'New Topping' })).toBeInTheDocument(); // Modal title
     expect(screen.getByLabelText('Name')).toBeInTheDocument();
     expect(screen.getByLabelText('Category')).toBeInTheDocument();
   });
@@ -96,9 +96,10 @@ describe('ToppingsClient', () => {
     const user = userEvent.setup();
     render(<ToppingsClient initialToppings={mockToppings} />);
 
-    await user.click(screen.getByRole('button', { name: '' })); // Edit icon button (empty name text)
+    await user.click(screen.getByRole('button', { name: 'Edit Mozzarella' }));
 
-    expect(screen.getByText('Edit Topping')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Edit Topping' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Mozzarella');
   });
 
   it('closes modal when Cancel is clicked', async () => {
@@ -106,12 +107,12 @@ describe('ToppingsClient', () => {
     render(<ToppingsClient initialToppings={mockToppings} />);
 
     await user.click(screen.getByRole('button', { name: /New Topping/i }));
-    expect(screen.getByText('New Topping')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'New Topping' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     await waitFor(() => {
-      expect(screen.queryByText('New Topping')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'New Topping' })).not.toBeInTheDocument();
     });
   });
 
@@ -142,12 +143,7 @@ describe('ToppingsClient', () => {
     render(<ToppingsClient initialToppings={mockToppings} />);
 
     // Find delete button (Trash2 icon) - we need to find the danger button
-    const deleteButtons = screen.getAllByRole('button');
-    const deleteBtn = deleteButtons.find(btn => btn.classList.contains('danger'));
-
-    if (deleteBtn) {
-      await user.click(deleteBtn);
-    }
+    await user.click(screen.getByRole('button', { name: 'Delete Mozzarella' }));
 
     await waitFor(() => {
       expect(deleteTopping).toHaveBeenCalledWith('1');

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest run",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest --watch",
     "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest --coverage",
     "seed:menu": "node scripts/seed-menu.mjs"

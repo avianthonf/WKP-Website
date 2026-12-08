@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { ArrowRight, ChefHat } from 'lucide-react';
 import { useCart } from './cart-provider';
+import { BuilderPreview } from './experience/builder-preview';
 import {
   getConfigValue,
   getExtraPrice,
@@ -124,7 +125,12 @@ export function PizzaBuilder({ bundle, initialPizzaSlug }: { bundle: StorefrontB
               </Link>
             </div>
           </div>
-          
+          <BuilderPreview
+            pizza={pizza}
+            extras={selectedExtraRecords}
+            size={size}
+            label={getConfigValue(bundle.config, 'build_preview_label', 'Preview of your pizza')}
+          />
         </div>
       </motion.section>
 
