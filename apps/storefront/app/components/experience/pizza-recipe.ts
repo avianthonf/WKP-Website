@@ -165,12 +165,13 @@ const PIECES_PER_KIND: Record<ToppingKind, number> = {
  * up, and give each piece a staggered drop time.
  */
 export function placeToppings(recipe: PizzaRecipe, radius = 0.82): ToppingPlacement[] {
-  const random = seededRandom(`${recipe.key}:${recipe.toppings.join(',')}`);
   const placements: ToppingPlacement[] = [];
   const kinds = recipe.toppings.length ? recipe.toppings : SHOWCASE_TOPPINGS;
   const density = kinds.length > 4 ? 0.7 : kinds.length > 2 ? 0.85 : 1;
 
   kinds.forEach((kind, kindIndex) => {
+    // Seeded per topping so adding one in the builder doesn't move the others.
+    const random = seededRandom(`${recipe.key}:${kind}`);
     const count = Math.max(4, Math.round(PIECES_PER_KIND[kind] * density));
     const minSpacing = kind === 'corn' || kind === 'mince' || kind === 'garlic' ? 0.05 : 0.11;
     let attempts = 0;
@@ -264,4 +265,14 @@ export function activeStageIndex(progress: number) {
 export function wrapIndex(index: number, length: number) {
   if (length <= 0) return 0;
   return ((index % length) + length) % length;
+}
+
+/**
+ * The builder's pizza: the base recipe plus any extras the customer picks
+ * that we know how to draw (extra cheese and the like add nothing visible).
+ */
+export function builderRecipe(base: PizzaRecipe, extraNames: string[]): PizzaRecipe {
+  const extras = extraNames.map(classifyTopping).filter((kind): kind is ToppingKind => kind !== null);
+  const toppings = unique([...base.toppings, ...extras]).slice(0, 8);
+  return { ...base, toppings };
 }

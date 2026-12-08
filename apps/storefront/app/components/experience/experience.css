@@ -842,3 +842,33 @@ html.wkp-exp-root .site-shell__ambient {
     transition: none !important;
   }
 }
+
+/* ---- builder preview ------------------------------------------------------ */
+
+.wkp-builder {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 30rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(233, 169, 67, 0.22), transparent 62%),
+    linear-gradient(160deg, #2a130b 0%, #4a2414 100%);
+  cursor: grab;
+}
+
+.wkp-builder__canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.wkp-builder--photo {
+  cursor: default;
+}
+
+.wkp-builder--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

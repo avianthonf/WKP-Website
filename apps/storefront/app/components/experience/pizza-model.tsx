@@ -358,13 +358,27 @@ function ToppingLayer({
   kind,
   placements,
   stagesRef,
+  dropOnMount,
 }: {
   kind: ToppingKind;
   placements: ToppingPlacement[];
   stagesRef: React.RefObject<BuildStages>;
+  /** Drop on its own clock when it appears (builder), instead of following the scroll. */
+  dropOnMount: boolean;
 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const lastProgress = useRef(-1);
+  const mountedAt = useRef<number | null>(null);
+  // On its own clock a layer starts falling at once rather than waiting its turn.
+  const baseDelay = useMemo(
+    () => (dropOnMount && placements.length ? Math.min(...placements.map((piece) => piece.delay)) : 0),
+    [dropOnMount, placements]
+  );
+
+  // A new piece count rebuilds the instanced mesh, so its matrices must be written again.
+  useLayoutEffect(() => {
+    lastProgress.current = -1;
+  }, [placements]);
   const geometry = useMemo(() => toppingGeometry(kind), [kind]);
   const material = useMemo(
     () => new THREE.MeshStandardMaterial({ color: TOPPING_LOOK[kind].color, roughness: TOPPING_LOOK[kind].roughness }),
@@ -379,17 +393,21 @@ function ToppingLayer({
     [geometry, material]
   );
 
-  useFrame(() => {
+  useFrame((state) => {
     const mesh = meshRef.current;
     const stages = stagesRef.current;
     if (!mesh || !stages) return;
-    const progress = stages.toppings;
+    let progress = stages.toppings;
+    if (dropOnMount) {
+      if (mountedAt.current === null) mountedAt.current = state.clock.elapsedTime;
+      progress = Math.min(1, (state.clock.elapsedTime - mountedAt.current) / 1.1);
+    }
     if (Math.abs(progress - lastProgress.current) < 0.0005) return;
     lastProgress.current = progress;
 
     placements.forEach((piece, index) => {
       // Each piece falls in its own short window inside the toppings stage.
-      const local = (progress - piece.delay * 0.7) / 0.3;
+      const local = (progress - (piece.delay - baseDelay) * 0.7) / 0.3;
       const landed = dropCurve(local);
       const visible = local > 0;
       const height = TOPPING_Y + piece.lift * (1 - Math.min(1, landed)) + (landed > 1 ? (landed - 1) * 0.4 : 0);
@@ -497,10 +515,12 @@ export function PizzaModel({
   recipe,
   stagesRef,
   showSteam = true,
+  dropOnMount = false,
 }: {
   recipe: PizzaRecipe;
   stagesRef: React.RefObject<BuildStages>;
   showSteam?: boolean;
+  dropOnMount?: boolean;
 }) {
   const doughRef = useRef<THREE.Mesh>(null);
   const sauceRef = useRef<THREE.Mesh>(null);
@@ -590,7 +610,13 @@ export function PizzaModel({
         visible={false}
       />
       {byKind.map(([kind, pieces]) => (
-        <ToppingLayer key={`${recipe.key}-${kind}`} kind={kind} placements={pieces} stagesRef={stagesRef} />
+        <ToppingLayer
+          key={`${recipe.key}-${kind}`}
+          kind={kind}
+          placements={pieces}
+          stagesRef={stagesRef}
+          dropOnMount={dropOnMount}
+        />
       ))}
       {showSteam ? <Steam stagesRef={stagesRef} /> : null}
     </group>

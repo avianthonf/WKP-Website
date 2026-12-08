@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Pizza } from '../../lib/types';
 import {
   activeStageIndex,
+  builderRecipe,
   classifyTopping,
   dropCurve,
   placeToppings,
@@ -164,5 +165,19 @@ describe('scroll stages', () => {
     expect(wrapIndex(-1, 5)).toBe(4);
     expect(wrapIndex(5, 5)).toBe(0);
     expect(wrapIndex(3, 0)).toBe(0);
+  });
+});
+
+describe('builderRecipe', () => {
+  const base = { key: 'b', sauce: 'tomato' as const, toppings: ['onion' as const] };
+
+  it('adds the extras we can draw and ignores the rest', () => {
+    expect(builderRecipe(base, ['Extra Cheese', 'Jalapenos', 'Onion']).toppings).toEqual(['onion', 'jalapeno']);
+  });
+
+  it('keeps existing toppings where they were when one is added', () => {
+    const before = placeToppings({ ...base, toppings: ['onion'] }).filter((piece) => piece.kind === 'onion');
+    const after = placeToppings(builderRecipe(base, ['Olives'])).filter((piece) => piece.kind === 'onion');
+    expect(after[0]).toMatchObject({ x: before[0].x, z: before[0].z });
   });
 });
