@@ -1,5 +1,5 @@
 import { StorefrontShell } from '../components/storefront-shell';
-import { ImmersiveHome } from '../components/immersive-home';
+import { HomeExperience } from '../components/experience/home-experience';
 import { fetchStorefrontBundle } from '../lib/storefront';
 import { getAnnouncement, getConfigValue, getHeroSubtitle, getHeroTitle, getStoreName } from '../lib/catalog';
 
@@ -11,7 +11,7 @@ export default async function HomePage() {
 
   return (
     <StorefrontShell bundle={bundle}>
-      <ImmersiveHome
+      <HomeExperience
         bundle={bundle}
         storeName={storeName}
         heroTitle={getConfigValue(bundle.config, 'home_hero_title', getHeroTitle(bundle))}
