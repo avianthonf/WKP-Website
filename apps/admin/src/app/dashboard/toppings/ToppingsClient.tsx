@@ -147,7 +147,7 @@ export function ToppingsClient({ initialToppings, createSignal }: ToppingsClient
           <h1 className="page-title">Toppings</h1>
           <p className="page-subtitle">Configure pizza ingredients and dietary classifications.</p>
         </div>
-        <button onClick={openCreateModal} className="btn-primary">
+        <button type="button" onClick={openCreateModal} className="btn-primary">
           <Plus size={16} /> New Topping
         </button>
       </div>
@@ -187,10 +187,24 @@ export function ToppingsClient({ initialToppings, createSignal }: ToppingsClient
                   </td>
                   <td>
                     <div className="flex justify-end gap-1">
-                      <button onClick={() => openEditModal(topping)} className="icon-btn" style={{ color: '#3b82f6' }}>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(topping)}
+                        className="icon-btn"
+                        style={{ color: '#3b82f6' }}
+                        aria-label={`Edit ${topping.name}`}
+                        title={`Edit ${topping.name}`}
+                      >
                         <Edit size={15} />
                       </button>
-                      <button onClick={() => handleDelete(topping)} className="icon-btn danger" disabled={isPending}>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(topping)}
+                        className="icon-btn danger"
+                        disabled={isPending}
+                        aria-label={`Delete ${topping.name}`}
+                        title={`Delete ${topping.name}`}
+                      >
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -221,8 +235,9 @@ export function ToppingsClient({ initialToppings, createSignal }: ToppingsClient
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Name</label>
+            <label htmlFor="topping-name" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Name</label>
             <input
+              id="topping-name"
               {...register('name')}
               placeholder="Topping name"
               className="input-base"
@@ -231,8 +246,8 @@ export function ToppingsClient({ initialToppings, createSignal }: ToppingsClient
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Category</label>
-            <select {...register('category')} className="input-base">
+            <label htmlFor="topping-category" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Category</label>
+            <select id="topping-category" {...register('category')} className="input-base">
               <option value="cheese">Cheese</option>
               <option value="meat">Meat</option>
               <option value="vegetable">Vegetable</option>
@@ -257,8 +272,8 @@ export function ToppingsClient({ initialToppings, createSignal }: ToppingsClient
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Sort Order</label>
-            <input type="number" {...register('sort_order', { valueAsNumber: true })} className="input-base" style={{ width: '8rem' }} />
+            <label htmlFor="topping-sort-order" className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ink)' }}>Sort Order</label>
+            <input id="topping-sort-order" type="number" {...register('sort_order', { valueAsNumber: true })} className="input-base" style={{ width: '8rem' }} />
             <p className="text-xs mt-1" style={{ color: 'var(--stone)' }}>Lower numbers appear first</p>
           </div>
 

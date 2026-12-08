@@ -4,6 +4,16 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { InlineExtraPrice } from './InlineExtraPrice';
 
+const refreshMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: refreshMock, push: vi.fn() }),
+}));
+
+vi.mock('react-hot-toast', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+
 // Mock the actions module completely
 vi.mock('@/app/dashboard/extras/actions', () => ({
   updateExtraPrice: vi.fn(() => Promise.resolve({ success: true })),
@@ -139,10 +149,13 @@ describe('InlineExtraPrice', () => {
     render(<InlineExtraPrice {...defaultProps} />);
     const input = screen.getByRole('spinbutton');
 
-    await user.clear(input);
-    await user.type(input, '-5');
+    // user-event cannot type a leading minus into a jsdom number input, so set it directly
+    fireEvent.change(input, { target: { value: '-5' } });
+    expect(input).toHaveValue(-5);
     fireEvent.blur(input);
 
     expect(input).toHaveValue(20);
+    const { updateExtraPrice } = await import('@/app/dashboard/extras/actions');
+    expect(updateExtraPrice).not.toHaveBeenCalled();
   });
 });

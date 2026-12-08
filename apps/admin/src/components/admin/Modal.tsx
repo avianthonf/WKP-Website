@@ -66,7 +66,9 @@ export function Modal({ open, onClose, title, children, maxWidth = 'lg' }: Modal
             {title}
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close"
             className="p-2 rounded-xl transition-all hover:scale-110 group"
             style={{
               color: 'var(--stone)',

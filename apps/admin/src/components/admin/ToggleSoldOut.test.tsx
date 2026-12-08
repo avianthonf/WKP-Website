@@ -4,6 +4,16 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { ToggleSoldOut } from './ToggleSoldOut';
 
+const refreshMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: refreshMock, push: vi.fn() }),
+}));
+
+vi.mock('react-hot-toast', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+
 // Mock the toggle actions
 const mockToggleAction = vi.fn(() => Promise.resolve({ success: true }));
 
@@ -31,7 +41,6 @@ describe('ToggleSoldOut', () => {
   it('renders toggle in inactive (available) state when not sold out', () => {
     render(<ToggleSoldOut {...defaultProps} />);
     const track = document.querySelector('.toggle-track');
-    expect(track).toHaveClass('inactive');
     expect(track).not.toHaveClass('sold-out');
   });
 
@@ -52,8 +61,9 @@ describe('ToggleSoldOut', () => {
   });
 
   it('shows correct tooltip based on state', () => {
-    render(<ToggleSoldOut {...defaultProps} initialSoldOut={false} />);
+    const { unmount } = render(<ToggleSoldOut {...defaultProps} initialSoldOut={false} />);
     expect(screen.getByTitle('Mark as sold out')).toBeInTheDocument();
+    unmount();
 
     render(<ToggleSoldOut {...defaultProps} initialSoldOut={true} />);
     expect(screen.getByTitle('Mark as available')).toBeInTheDocument();

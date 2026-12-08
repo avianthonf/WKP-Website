@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules vitest run"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.49.0",
